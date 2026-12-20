@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#142B4A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>SK Performance Analytics</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+
+  <!-- Typography: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Icons & Charts -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Auto-Expand Sidebar -->
+    <aside class="sidebar" id="app-sidebar" aria-label="Navigasi Utama">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="3" width="20" height="18" rx="4" fill="#0D9488"/>
+            <path d="M6.5 15.5V12M10.2 15.5V9M13.9 15.5V11M17.6 15.5V7.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">SK Analytics</span>
+          <span class="brand-sub">Performance BI</span>
+        </div>
+        <button type="button" class="btn-icon sidebar-pin" id="btn-pin-sidebar" title="Kunci / Buka Sidebar" aria-label="Kunci atau Buka Sidebar">
+          <i data-lucide="panel-left-close"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Analitik Utama</div>
+        <button type="button" class="nav-item active" data-view="dashboard" title="Dashboard">
+          <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="database" title="Database Pekerjaan">
+          <span class="nav-icon"><i data-lucide="database"></i></span>
+          <span class="nav-label">Database Pekerjaan</span>
+        </button>
+        <button type="button" class="nav-item" data-view="workload" title="Analisis Beban Kerja">
+          <span class="nav-icon"><i data-lucide="bar-chart-3"></i></span>
+          <span class="nav-label">Analisis Beban Kerja</span>
+        </button>
+        <button type="button" class="nav-item" data-view="sop" title="Monitoring SOP">
+          <span class="nav-icon"><i data-lucide="timer"></i></span>
+          <span class="nav-label">Monitoring SOP</span>
+          <span class="nav-badge badge-danger hidden" id="nav-badge-sop">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="individual" title="Evaluasi Individu">
+          <span class="nav-icon"><i data-lucide="user-check"></i></span>
+          <span class="nav-label">Evaluasi Individu</span>
+        </button>
+
+        <div class="nav-group-label">Kualitas &amp; Keluaran</div>
+        <button type="button" class="nav-item" data-view="audit" title="Audit & Anomali">
+          <span class="nav-icon"><i data-lucide="shield-alert"></i></span>
+          <span class="nav-label">Audit &amp; Anomali</span>
+          <span class="nav-badge badge-warning hidden" id="nav-badge-audit">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="reports" title="Laporan & PDF">
+          <span class="nav-icon"><i data-lucide="file-spreadsheet"></i></span>
+          <span class="nav-label">Laporan &amp; PDF</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings" title="Pengaturan">
+          <span class="nav-icon"><i data-lucide="sliders-horizontal"></i></span>
+          <span class="nav-label">Pengaturan</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-pill">
+          <span class="pill-dot"></span>
+          <div class="pill-text">
+            <strong id="sidebar-sop-pill">SOP: Maks. 3 HK</strong>
+            <span>Read-Only &bull; Database Kerja</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <!-- Sticky Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn-icon mobile-only" id="btn-mobile-menu" aria-label="Buka Navigasi">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="title-block">
+            <h1 id="page-title">Dashboard</h1>
+            <p id="page-subtitle">Ringkasan kinerja tim, beban kerja, dan kepatuhan SOP</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="sync-indicator" id="sync-status">
+            <i data-lucide="activity"></i>
+            <span>Menyiapkan data…</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm mobile-filter-toggle" id="btn-toggle-filters">
+            <i data-lucide="filter"></i>
+            <span>Filter</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-pdf-quick">
+            <i data-lucide="file-down"></i>
+            <span class="hide-xs">Ekspor PDF</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-refresh-data">
+            <i data-lucide="refresh-cw"></i>
+            <span class="hide-xs">Refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Global Dynamic Filter Bar -->
+      <section class="filter-bar" id="global-filter-bar" aria-label="Filter Global">
+        <div class="filter-grid">
+          <div class="filter-field">
+            <label for="filter-year">Tahun</label>
+            <select id="filter-year" class="control-input">
+              <option value="all">Semua Tahun</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="filter-period">Periode</label>
+            <select id="filter-period" class="control-input">
+              <option value="all">Semua Periode</option>
+              <optgroup label="Semester">
+                <option value="s:1">Semester I (Jan–Jun)</option>
+                <option value="s:2">Semester II (Jul–Des)</option>
+              </optgroup>
+              <optgroup label="Triwulan">
+                <option value="q:1">Triwulan I (Jan–Mar)</option>
+                <option value="q:2">Triwulan II (Apr–Jun)</option>
+                <option value="q:3">Triwulan III (Jul–Sep)</option>
+                <option value="q:4">Triwulan IV (Okt–Des)</option>
+              </optgroup>
+              <optgroup label="Bulanan">
+                <option value="m:1">Januari</option>
+                <option value="m:2">Februari</option>
+                <option value="m:3">Maret</option>
+                <option value="m:4">April</option>
+                <option value="m:5">Mei</option>
+                <option value="m:6">Juni</option>
+                <option value="m:7">Juli</option>
+                <option value="m:8">Agustus</option>
+                <option value="m:9">September</option>
+                <option value="m:10">Oktober</option>
+                <option value="m:11">November</option>
+                <option value="m:12">Desember</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="filter-jenis">Jenis SK</label>
+            <select id="filter-jenis" class="control-input">
+              <option value="all">Semua Jenis SK</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="filter-opd">Perangkat Daerah</label>
+            <select id="filter-opd" class="control-input">
+              <option value="all">Semua OPD</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="filter-staff">Penanggung Jawab</label>
+            <select id="filter-staff" class="control-input">
+              <option value="all">Semua Staf</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-filters">
+              <i data-lucide="rotate-ccw"></i>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+        <div class="active-chips" id="active-filter-chips"></div>
+      </section>
+
+      <!-- Main Workspace -->
+      <main class="content-area">
+        <!-- Global Error Banner -->
+        <div class="alert-banner alert-danger hidden" id="global-error-banner">
+          <i data-lucide="alert-octagon"></i>
+          <div class="alert-body" id="global-error-text"></div>
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- VIEW 1: DASHBOARD                                             -->
+        <!-- ============================================================= -->
+        <section class="view-section active" id="view-dashboard">
+          <div class="alert-banner alert-warning hidden" id="dashboard-data-banner"></div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span>Total Pekerjaan</span>
+                <div class="kpi-icon navy"><i data-lucide="layers"></i></div>
+              </div>
+              <div class="kpi-value mono" id="kpi-total">0</div>
+              <div class="kpi-sub" id="kpi-total-sub">Baris SK sesuai filter aktif</div>
+            </article>
+
+            <article class="kpi-card accent-emerald">
+              <div class="kpi-head">
+                <span>Persentase Penyelesaian</span>
+                <div class="kpi-icon emerald"><i data-lucide="check-circle-2"></i></div>
+              </div>
+              <div class="kpi-value mono" id="kpi-completion">—</div>
+              <div class="kpi-sub" id="kpi-completion-sub">0 selesai (Done) &bull; 0 ditolak</div>
+            </article>
+
+            <article class="kpi-card accent-teal">
+              <div class="kpi-head">
+                <span>Kepatuhan SOP</span>
+                <div class="kpi-icon teal"><i data-lucide="shield-check"></i></div>
+              </div>
+              <div class="kpi-value mono" id="kpi-sop-compliance">—</div>
+              <div class="kpi-sub" id="kpi-sop-sub">Batas maks. 3 hari kerja efektif</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span>Rata-rata Durasi</span>
+                <div class="kpi-icon slate"><i data-lucide="clock"></i></div>
+              </div>
+              <div class="kpi-value mono" id="kpi-avg-duration">—</div>
+              <div class="kpi-sub" id="kpi-avg-sub">Hari kerja efektif (tanpa libur)</div>
+            </article>
+
+            <article class="kpi-card accent-crimson">
+              <div class="kpi-head">
+                <span>Pekerjaan Terlambat</span>
+                <div class="kpi-icon crimson"><i data-lucide="alert-triangle"></i></div>
+              </div>
+              <div class="kpi-value mono" id="kpi-late">0</div>
+              <div class="kpi-sub" id="kpi-late-sub">0 selesai terlambat &bull; 0 aktif</div>
+            </article>
+
+            <article class="kpi-card accent-amber">
+              <div class="kpi-head">
+                <span>Backlog Pekerjaan</span>
+                <div class="kpi-icon amber"><i data-lucide="inbox"></i></div>
+              </div>
+              <div class="kpi-value mono" id="kpi-backlog">0</div>
+              <div class="kpi-sub" id="kpi-backlog-sub">On Progress &amp; Pending aktif</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span>Staf Aktif</span>
+                <div class="kpi-icon blue"><i data-lucide="users"></i></div>
+              </div>
+              <div class="kpi-value mono" id="kpi-staff-count">0</div>
+              <div class="kpi-sub" id="kpi-staff-sub">Rata-rata 0 SK / staf</div>
+            </article>
+
+            <article class="kpi-card accent-teal">
+              <div class="kpi-head">
+                <span>Kualitas Data</span>
+                <div class="kpi-icon navy"><i data-lucide="scan-search"></i></div>
+              </div>
+              <div class="kpi-value mono" id="kpi-data-quality">—</div>
+              <div class="kpi-sub" id="kpi-quality-sub">0 temuan duplikasi / anomali</div>
+            </article>
+          </div>
+
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Tren Volume Pekerjaan &amp; Kepatuhan SOP</h3>
+                  <p>Akumulasi bulanan SK masuk, selesai, terlambat, dan rasio kepatuhan SOP</p>
+                </div>
+              </div>
+              <div class="chart-box chart-h-300"><canvas id="chart-dash-trend"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Distribusi Status Pekerjaan</h3>
+                  <p>Klasifikasi otomatis dari kolom PROSES</p>
+                </div>
+              </div>
+              <div class="chart-box chart-h-240"><canvas id="chart-dash-status"></canvas></div>
+              <div class="status-legend-grid" id="dash-status-legend"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Distribusi Berdasarkan Jenis SK</h3>
+                  <p>Proporsi volume seluruh jenis keputusan terfilter</p>
+                </div>
+              </div>
+              <div class="chart-box chart-h-280"><canvas id="chart-dash-jenis"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Top 10 Perangkat Daerah</h3>
+                  <p>OPD pengusul dengan volume SK tertinggi</p>
+                </div>
+              </div>
+              <div class="chart-box chart-h-280"><canvas id="chart-dash-opd"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Perbandingan Beban Kerja &amp; Keterlambatan Antarstaf</h3>
+                  <p>Klik batang nama staf untuk membuka profil <em>drill-down</em> di menu Evaluasi Individu</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" data-goto-view="workload">
+                  <span>Buka Analisis Beban Kerja</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+              <div class="chart-box chart-h-300"><canvas id="chart-dash-staff"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Prioritas Keterlambatan SOP</h3>
+                  <p>SK belum selesai &amp; selesai yang melewati batas hari kerja</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-goto-view="sop">Lihat Semua</button>
+              </div>
+              <div class="table-wrap" id="dash-priority-late"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Sorotan Audit Duplikasi &amp; Anomali</h3>
+                  <p>Temuan kualitas data berprioritas tinggi &amp; sedang</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-goto-view="audit">Lihat Audit</button>
+              </div>
+              <div class="table-wrap" id="dash-recent-audit"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- VIEW 2: DATABASE PEKERJAAN                                    -->
+        <!-- ============================================================= -->
+        <section class="view-section" id="view-database">
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h3>Database Pekerjaan (Read-Only)</h3>
+                <p>Data dibaca langsung dari sheet <strong>Database Kerja</strong> dengan mempertahankan seluruh 10 header asli</p>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-db-export-csv">
+                  <i data-lucide="download"></i>
+                  <span>Unduh CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="table-toolbar">
+              <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="db-search" class="control-input" placeholder="Cari NO., judul keputusan, OPD, penerima, staf, atau keterangan…">
+              </div>
+              <select id="db-filter-status" class="control-input w-auto">
+                <option value="all">Semua Status</option>
+                <option value="On Progress">On Progress</option>
+                <option value="Pending">Pending</option>
+                <option value="Done">Done</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Belum Terklasifikasi">Belum Terklasifikasi</option>
+              </select>
+              <select id="db-filter-flag" class="control-input w-auto">
+                <option value="all">Semua Flag SOP/Audit</option>
+                <option value="late">Terlambat SOP</option>
+                <option value="ontime">Sesuai SOP</option>
+                <option value="due_soon">Mendekati Batas SOP</option>
+                <option value="anomaly">Memiliki Anomali/Duplikasi</option>
+              </select>
+              <select id="db-page-size" class="control-input w-auto">
+                <option value="25">25 / halaman</option>
+                <option value="50">50 / halaman</option>
+                <option value="100">100 / halaman</option>
+              </select>
+            </div>
+
+            <div class="result-strip" id="db-result-info">Memuat data…</div>
+
+            <div class="table-wrap">
+              <table class="data-table" id="db-table">
+                <thead>
+                  <tr>
+                    <th class="sortable" data-sort="rowNumber">Baris</th>
+                    <th class="sortable" data-sort="no">NO.</th>
+                    <th class="sortable" data-sort="judul">JUDUL KEPUTUSAN</th>
+                    <th class="sortable" data-sort="opd">PERANGKAT DAERAH</th>
+                    <th class="sortable" data-sort="jenisSk">JENIS SK</th>
+                    <th class="sortable" data-sort="tglMasuk">TANGGAL MASUK</th>
+                    <th class="sortable" data-sort="tglKeluar">TANGGAL KELUAR</th>
+                    <th class="sortable" data-sort="status">PROSES / STATUS</th>
+                    <th class="sortable" data-sort="penanggungJawab">PENANGGUNG JAWAB</th>
+                    <th class="sortable text-right" data-sort="durationDays">DURASI (HK)</th>
+                    <th>STATUS SOP</th>
+                    <th class="text-center">DETAIL</th>
+                  </tr>
+                </thead>
+                <tbody id="db-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar" id="db-pagination"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- VIEW 3: ANALISIS BEBAN KERJA                                  -->
+        <!-- ============================================================= -->
+        <section class="view-section" id="view-workload">
+          <div class="section-topbar">
+            <div class="section-note">
+              <i data-lucide="info"></i>
+              <span>Distribusi volume dan beban aktif dihitung otomatis dari kolom <strong>PENANGGUNG JAWAB</strong>, <strong>JENIS SK</strong>, dan <strong>PERANGKAT DAERAH</strong>.</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-workload-export-pdf">
+              <i data-lucide="file-down"></i>
+              <span>Ekspor PDF Beban Kerja Staf</span>
+            </button>
+          </div>
+
+          <div class="kpi-grid kpi-5">
+            <article class="kpi-card">
+              <div class="kpi-head"><span>Total Volume</span><div class="kpi-icon navy"><i data-lucide="layers"></i></div></div>
+              <div class="kpi-value mono" id="wl-total">0</div>
+              <div class="kpi-sub">Total SK terfilter</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-head"><span>Median Beban Staf</span><div class="kpi-icon teal"><i data-lucide="scale"></i></div></div>
+              <div class="kpi-value mono" id="wl-median">0</div>
+              <div class="kpi-sub">Titik tengah beban kerja</div>
+            </article>
+            <article class="kpi-card accent-crimson">
+              <div class="kpi-head"><span>Beban Tertinggi</span><div class="kpi-icon crimson"><i data-lucide="trending-up"></i></div></div>
+              <div class="kpi-value mono" id="wl-max">0</div>
+              <div class="kpi-sub" id="wl-max-name">—</div>
+            </article>
+            <article class="kpi-card accent-amber">
+              <div class="kpi-head"><span>Rasio Ketimpangan</span><div class="kpi-icon amber"><i data-lucide="git-compare"></i></div></div>
+              <div class="kpi-value mono" id="wl-imbalance">—</div>
+              <div class="kpi-sub">Beban maks. ÷ min. antarstaf</div>
+            </article>
+            <article class="kpi-card accent-blue">
+              <div class="kpi-head"><span>Backlog Tim</span><div class="kpi-icon blue"><i data-lucide="hourglass"></i></div></div>
+              <div class="kpi-value mono" id="wl-backlog">0</div>
+              <div class="kpi-sub">On Progress + Pending aktif</div>
+            </article>
+          </div>
+
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Komposisi Beban Kerja per Staf</h3>
+                  <p>Stacked bar perbandingan Done, On Progress, Pending, dan Rejected</p>
+                </div>
+              </div>
+              <div class="chart-box chart-h-340"><canvas id="chart-wl-staff-stack"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Volume per Jenis SK</h3>
+                  <p>Proporsi jenis pekerjaan terhadap beban tim</p>
+                </div>
+              </div>
+              <div class="chart-box chart-h-340"><canvas id="chart-wl-jenis"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Tabel Perbandingan Beban Kerja &amp; Efisiensi Antarstaf</h3>
+                <p>Dilengkapi proporsi beban, backlog aktif, kepatuhan SOP, dan tombol evaluasi individu</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="wl-staff-table"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Matriks Distribusi Staf &times; Jenis SK</h3>
+                <p>Menunjukkan spesialisasi atau konsentrasi jenis SK pada masing-masing staf</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="wl-matrix-table"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h3>Peringkat Volume per Perangkat Daerah</h3>
+                <p>Seluruh OPD pengusul beserta backlog aktif dan keterlambatan SOP</p>
+              </div>
+              <div class="search-box compact">
+                <i data-lucide="search"></i>
+                <input type="text" id="wl-opd-search" class="control-input" placeholder="Cari OPD…">
+              </div>
+            </div>
+            <div class="table-wrap" id="wl-opd-table"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- VIEW 4: MONITORING SOP                                        -->
+        <!-- ============================================================= -->
+        <section class="view-section" id="view-sop">
+          <div class="alert-banner alert-info" id="sop-policy-banner"></div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card accent-emerald">
+              <div class="kpi-head"><span>Selesai Tepat Waktu</span><div class="kpi-icon emerald"><i data-lucide="check-check"></i></div></div>
+              <div class="kpi-value mono" id="sop-done-ontime">0</div>
+              <div class="kpi-sub">Done/Rejected &le; batas SOP</div>
+            </article>
+            <article class="kpi-card accent-crimson">
+              <div class="kpi-head"><span>Selesai Terlambat</span><div class="kpi-icon crimson"><i data-lucide="alarm-clock-off"></i></div></div>
+              <div class="kpi-value mono" id="sop-done-late">0</div>
+              <div class="kpi-sub">Selesai melewati batas SOP</div>
+            </article>
+            <article class="kpi-card accent-blue">
+              <div class="kpi-head"><span>Belum Selesai Dalam Batas</span><div class="kpi-icon blue"><i data-lucide="loader"></i></div></div>
+              <div class="kpi-value mono" id="sop-active-ontime">0</div>
+              <div class="kpi-sub" id="sop-duesoon-sub">0 mendekati batas waktu</div>
+            </article>
+            <article class="kpi-card accent-crimson">
+              <div class="kpi-head"><span>Belum Selesai Terlambat</span><div class="kpi-icon crimson"><i data-lucide="flame"></i></div></div>
+              <div class="kpi-value mono" id="sop-active-late">0</div>
+              <div class="kpi-sub">Backlog aktif melewati batas SOP</div>
+            </article>
+          </div>
+
+          <div class="mini-status-strip">
+            <span>Status <strong>Pending</strong>: <b id="sop-pending-note">0</b></span>
+            <span>Perlu Validasi Tanggal: <b id="sop-unvalidated">0</b></span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Tren Kepatuhan SOP Bulanan (%)</h3>
+                  <p>Persentase pekerjaan terukur yang diselesaikan/berjalan dalam batas hari kerja</p>
+                </div>
+              </div>
+              <div class="chart-box chart-h-280"><canvas id="chart-sop-trend"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header wrap">
+                <div>
+                  <h3>Kepatuhan SOP Berdasarkan Dimensi</h3>
+                  <p>Bandingkan ketepatan waktu antarstaf atau antarjenis SK</p>
+                </div>
+                <div class="segmented-control">
+                  <button type="button" class="seg-btn active" id="sop-chart-toggle-staff">Per Staf</button>
+                  <button type="button" class="seg-btn" id="sop-chart-toggle-jenis">Per Jenis SK</button>
+                </div>
+              </div>
+              <div class="chart-box chart-h-280"><canvas id="chart-sop-breakdown"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header wrap">
+              <div class="tab-bar" id="sop-tabs">
+                <button type="button" class="tab-btn active" data-sop-tab="overdue_active">Backlog Terlambat</button>
+                <button type="button" class="tab-btn" data-sop-tab="due_soon">Mendekati Batas</button>
+                <button type="button" class="tab-btn" data-sop-tab="done_late">Selesai Terlambat</button>
+                <button type="button" class="tab-btn" data-sop-tab="pending_watch">Pantauan Pending</button>
+                <button type="button" class="tab-btn" data-sop-tab="unvalidated">Perlu Validasi Tanggal</button>
+              </div>
+              <div class="toolbar-actions">
+                <div class="search-box compact">
+                  <i data-lucide="search"></i>
+                  <input type="text" id="sop-search" class="control-input" placeholder="Cari SK…">
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-sop-export-csv">
+                  <i data-lucide="download"></i>
+                  <span>CSV</span>
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Baris</th>
+                    <th>NO.</th>
+                    <th>Judul Keputusan</th>
+                    <th>OPD / Jenis SK</th>
+                    <th>Masuk &rarr; Keluar</th>
+                    <th>Penanggung Jawab</th>
+                    <th>Status</th>
+                    <th class="text-right">Durasi (HK)</th>
+                    <th>Kategori SOP</th>
+                    <th class="text-center">Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="sop-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- VIEW 5: EVALUASI INDIVIDU                                     -->
+        <!-- ============================================================= -->
+        <section class="view-section" id="view-individual">
+          <div class="card selector-card">
+            <div class="selector-head">
+              <div>
+                <h3>Profil Evaluasi Individu Staf</h3>
+                <p>Pilih nama penanggung jawab untuk melihat perbandingan objektif berbasis data terhadap rata-rata tim</p>
+              </div>
+              <div class="toolbar-actions">
+                <select id="ind-staff-select" class="control-input w-auto"></select>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-ind-export-pdf">
+                  <i data-lucide="file-down"></i>
+                  <span>Ekspor PDF Profil Staf</span>
+                </button>
+              </div>
+            </div>
+            <div class="staff-pill-list" id="ind-staff-selector"></div>
+          </div>
+
+          <div id="ind-empty-state" class="card empty-state hidden">
+            <i data-lucide="user-x"></i>
+            <h3>Tidak Ada Data Staf</h3>
+            <p>Ubah filter periode atau pastikan kolom <strong>PENANGGUNG JAWAB</strong> memiliki data pada sheet Database Kerja.</p>
+          </div>
+
+          <div id="ind-profile-content">
+            <div class="profile-hero" id="ind-profile-header"></div>
+
+            <div class="kpi-grid kpi-6">
+              <article class="kpi-card">
+                <div class="kpi-head"><span>Total Pekerjaan</span></div>
+                <div class="kpi-value mono" id="ind-kpi-total">0</div>
+                <div class="kpi-delta" id="ind-delta-total"></div>
+              </article>
+              <article class="kpi-card accent-emerald">
+                <div class="kpi-head"><span>Penyelesaian</span></div>
+                <div class="kpi-value mono" id="ind-kpi-completion">—</div>
+                <div class="kpi-delta" id="ind-delta-completion"></div>
+              </article>
+              <article class="kpi-card accent-teal">
+                <div class="kpi-head"><span>Kepatuhan SOP</span></div>
+                <div class="kpi-value mono" id="ind-kpi-sop">—</div>
+                <div class="kpi-delta" id="ind-delta-sop"></div>
+              </article>
+              <article class="kpi-card">
+                <div class="kpi-head"><span>Rata-rata Durasi</span></div>
+                <div class="kpi-value mono" id="ind-kpi-avg">—</div>
+                <div class="kpi-delta" id="ind-delta-avg"></div>
+              </article>
+              <article class="kpi-card accent-crimson">
+                <div class="kpi-head"><span>Terlambat</span></div>
+                <div class="kpi-value mono" id="ind-kpi-late">0</div>
+                <div class="kpi-delta" id="ind-delta-late"></div>
+              </article>
+              <article class="kpi-card accent-amber">
+                <div class="kpi-head"><span>Backlog Aktif</span></div>
+                <div class="kpi-value mono" id="ind-kpi-backlog">0</div>
+                <div class="kpi-delta" id="ind-delta-backlog"></div>
+              </article>
+            </div>
+
+            <div class="grid-3">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Benchmark vs Tim</h3>
+                    <p>Skala indeks relatif terhadap tim</p>
+                  </div>
+                </div>
+                <div class="chart-box chart-h-260"><canvas id="chart-ind-benchmark"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Komposisi Jenis SK</h3>
+                    <p>Sebaran jenis pekerjaan staf</p>
+                  </div>
+                </div>
+                <div class="chart-box chart-h-260"><canvas id="chart-ind-jenis"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Tren Beban Bulanan</h3>
+                    <p>Total SK vs terlambat sepanjang tahun</p>
+                  </div>
+                </div>
+                <div class="chart-box chart-h-260"><canvas id="chart-ind-trend"></canvas></div>
+              </div>
+            </div>
+
+            <div class="grid-2-1">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Catatan Diagnostik Berbasis Data</h3>
+                    <p>Pernyataan faktual yang diturunkan langsung dari metrik (tanpa skor subjektif)</p>
+                  </div>
+                </div>
+                <ul class="insight-list" id="ind-insights"></ul>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Top OPD Dilayani</h3>
+                    <p>Perangkat daerah terbanyak ditangani staf ini</p>
+                  </div>
+                </div>
+                <div id="ind-opd-list"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header wrap">
+                <div>
+                  <h3>Riwayat Pekerjaan Staf</h3>
+                  <p>Daftar SK terfilter yang menjadi tanggung jawab staf terpilih</p>
+                </div>
+                <div class="toolbar-actions">
+                  <div class="search-box compact">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="ind-history-search" class="control-input" placeholder="Cari judul/OPD…">
+                  </div>
+                  <select id="ind-history-filter" class="control-input w-auto">
+                    <option value="all">Semua</option>
+                    <option value="late">Terlambat SOP</option>
+                    <option value="backlog">Backlog Aktif</option>
+                    <option value="Done">Done</option>
+                    <option value="Pending">Pending</option>
+                    <option value="On Progress">On Progress</option>
+                    <option value="Rejected">Rejected</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrap" id="ind-history-table"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- VIEW 6: AUDIT & ANOMALI                                       -->
+        <!-- ============================================================= -->
+        <section class="view-section" id="view-audit">
+          <div class="section-topbar">
+            <div class="section-note">
+              <i data-lucide="shield-alert"></i>
+              <span>Deteksi otomatis dilakukan secara <em>read-only</em> terhadap duplikasi nomor/judul, anomali tanggal, kemiripan ejaan nama staf/OPD, dan kelengkapan data. Tidak ada baris spreadsheet yang diubah atau dihapus otomatis.</span>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-audit-rerun">
+                <i data-lucide="refresh-cw"></i>
+                <span>Pindai Ulang</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-audit-export-csv">
+                <i data-lucide="download"></i>
+                <span>CSV Temuan</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-audit-export-pdf">
+                <i data-lucide="file-down"></i>
+                <span>Ekspor PDF Audit</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-6">
+            <article class="kpi-card accent-teal">
+              <div class="kpi-head"><span>Skor Kualitas Data</span></div>
+              <div class="kpi-value mono" id="audit-quality-score">—</div>
+              <div class="kpi-sub">Baris bebas anomali tinggi/sedang</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-head"><span>Total Temuan</span></div>
+              <div class="kpi-value mono" id="audit-total-findings">0</div>
+              <div class="kpi-sub" id="audit-severity-sub">0 T / 0 S / 0 R</div>
+            </article>
+            <article class="kpi-card accent-crimson">
+              <div class="kpi-head"><span>Duplikasi Data</span></div>
+              <div class="kpi-value mono" id="audit-dup-count">0</div>
+              <div class="kpi-sub">No. SK / Judul / Entri identik</div>
+            </article>
+            <article class="kpi-card accent-amber">
+              <div class="kpi-head"><span>Anomali Tanggal</span></div>
+              <div class="kpi-value mono" id="audit-date-count">0</div>
+              <div class="kpi-sub">Kosong, invalid, terbalik</div>
+            </article>
+            <article class="kpi-card accent-blue">
+              <div class="kpi-head"><span>Ejaan Mirip</span></div>
+              <div class="kpi-value mono" id="audit-entity-count">0</div>
+              <div class="kpi-sub">Nama Staf &amp; OPD mirip</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-head"><span>Kelengkapan</span></div>
+              <div class="kpi-value mono" id="audit-completeness-count">0</div>
+              <div class="kpi-sub">Kolom kosong / PROSES asing</div>
+            </article>
+          </div>
+
+          <div class="grid-1-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Komposisi Kategori Audit</h3>
+                  <p>Proporsi temuan berdasarkan jenis pemeriksaan</p>
+                </div>
+              </div>
+              <div class="chart-box chart-h-260"><canvas id="chart-audit-categories"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Tipe Anomali Terbanyak</h3>
+                  <p>Prioritas perbaikan pada spreadsheet sumber</p>
+                </div>
+              </div>
+              <div class="chart-box chart-h-260"><canvas id="chart-audit-types"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header wrap">
+              <div class="tab-bar" id="audit-category-tabs">
+                <button type="button" class="tab-btn active" data-audit-cat="all">Semua</button>
+                <button type="button" class="tab-btn" data-audit-cat="duplikasi">Duplikasi</button>
+                <button type="button" class="tab-btn" data-audit-cat="tanggal">Tanggal</button>
+                <button type="button" class="tab-btn" data-audit-cat="konsistensi_entitas">Ejaan Staf/OPD</button>
+                <button type="button" class="tab-btn" data-audit-cat="kelengkapan">Kelengkapan</button>
+              </div>
+              <div class="toolbar-actions">
+                <select id="audit-filter-severity" class="control-input w-auto">
+                  <option value="all">Semua Prioritas</option>
+                  <option value="high">Tinggi</option>
+                  <option value="medium">Sedang</option>
+                  <option value="low">Rendah</option>
+                </select>
+                <div class="search-box compact">
+                  <i data-lucide="search"></i>
+                  <input type="text" id="audit-search" class="control-input" placeholder="Cari baris, nomor, atau deskripsi…">
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table" id="audit-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Prioritas</th>
+                    <th>Kategori &amp; Tipe</th>
+                    <th>Baris Sheet</th>
+                    <th>NO. SK</th>
+                    <th>Deskripsi Temuan</th>
+                    <th>Tindak Lanjut Disarankan</th>
+                    <th class="text-center">Lihat</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Panel Kemiripan Ejaan Staf &amp; OPD</h3>
+                <p>Pasangan entitas yang terdeteksi hampir identik agar profil evaluasi tidak terpecah akibat perbedaan ketik</p>
+              </div>
+            </div>
+            <div id="audit-similarity-panel"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- VIEW 7: LAPORAN & PDF                                         -->
+        <!-- ============================================================= -->
+        <section class="view-section" id="view-reports">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Pusat Ekspor Laporan PDF &amp; Rekapitulasi</h3>
+                <p>Hasilkan file PDF langsung dari server Google Apps Script (sesuai filter tahun/periode aktif) tanpa duplikasi database</p>
+              </div>
+            </div>
+
+            <div class="pdf-scope-grid" id="report-scope-cards">
+              <button type="button" class="scope-card active" data-pdf-scope="full_analytics">
+                <i data-lucide="file-bar-chart-2"></i>
+                <strong>Analisis Kinerja Lengkap</strong>
+                <span>KPI, staf, jenis SK, OPD, rekap bulanan, keterlambatan &amp; ringkasan audit</span>
+              </button>
+              <button type="button" class="scope-card" data-pdf-scope="workload_staff">
+                <i data-lucide="users"></i>
+                <strong>Beban Kerja &amp; Evaluasi Staf</strong>
+                <span>Perbandingan antarstaf, matriks staf &times; jenis SK &amp; distribusi beban</span>
+              </button>
+              <button type="button" class="scope-card" data-pdf-scope="individual_staff">
+                <i data-lucide="user-square-2"></i>
+                <strong>Profil Evaluasi Individu</strong>
+                <span>Rapor 1 staf terpilih dibandingkan rata-rata tim + riwayat SK</span>
+              </button>
+              <button type="button" class="scope-card" data-pdf-scope="audit_anomaly">
+                <i data-lucide="shield-alert"></i>
+                <strong>Audit Duplikasi &amp; Anomali</strong>
+                <span>Skor kualitas data, daftar duplikasi, tanggal invalid &amp; saran koreksi</span>
+              </button>
+            </div>
+
+            <div class="report-options-bar">
+              <div class="opt-field hidden" id="report-staff-picker-wrap">
+                <label for="report-target-staff">Pilih Staf</label>
+                <select id="report-target-staff" class="control-input"></select>
+              </div>
+              <div class="opt-field">
+                <label for="report-paper-size">Ukuran Kertas</label>
+                <select id="report-paper-size" class="control-input">
+                  <option value="A4">A4 (210 &times; 297 mm)</option>
+                  <option value="F4">F4 / Folio (215 &times; 330 mm)</option>
+                </select>
+              </div>
+              <div class="opt-field">
+                <label for="report-orientation">Orientasi</label>
+                <select id="report-orientation" class="control-input">
+                  <option value="landscape">Landscape (Disarankan)</option>
+                  <option value="portrait">Portrait</option>
+                </select>
+              </div>
+              <div class="opt-checks">
+                <label class="check-item"><input type="checkbox" id="report-opt-late" checked> Sertakan daftar terlambat</label>
+                <label class="check-item"><input type="checkbox" id="report-opt-audit" checked> Sertakan ringkasan audit</label>
+                <label class="check-item"><input type="checkbox" id="report-opt-monthly" checked> Rekap bulanan</label>
+                <label class="check-item"><input type="checkbox" id="report-opt-sig"> Blok tanda tangan</label>
+              </div>
+            </div>
+
+            <div class="report-cta-row">
+              <button type="button" class="btn btn-primary" id="btn-generate-pdf">
+                <i data-lucide="file-down"></i>
+                <span>Generate &amp; Unduh PDF</span>
+              </button>
+              <button type="button" class="btn btn-outline" id="btn-print-view">
+                <i data-lucide="printer"></i>
+                <span>Cetak Tampilan Browser</span>
+              </button>
+              <button type="button" class="btn btn-outline" id="btn-report-export-csv">
+                <i data-lucide="file-spreadsheet"></i>
+                <span>Unduh Rekap CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card print-area">
+            <div class="card-header wrap">
+              <div class="tab-bar" id="report-tabs">
+                <button type="button" class="tab-btn active" data-report-tab="monthly">Rekap Bulanan</button>
+                <button type="button" class="tab-btn" data-report-tab="staff">Rekap Per Staf</button>
+                <button type="button" class="tab-btn" data-report-tab="jenis">Rekap Jenis SK</button>
+                <button type="button" class="tab-btn" data-report-tab="opd">Rekap Per OPD</button>
+              </div>
+              <span class="badge badge-neutral" id="report-active-filter-badge">Filter Aktif</span>
+            </div>
+
+            <div class="report-pane active" id="report-pane-monthly">
+              <div class="table-wrap" id="report-monthly-table"></div>
+            </div>
+            <div class="report-pane hidden" id="report-pane-staff">
+              <div class="table-wrap" id="report-staff-table"></div>
+            </div>
+            <div class="report-pane hidden" id="report-pane-jenis">
+              <div class="table-wrap" id="report-jenis-table"></div>
+            </div>
+            <div class="report-pane hidden" id="report-pane-opd">
+              <div class="table-wrap" id="report-opd-table"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- VIEW 8: PENGATURAN                                            -->
+        <!-- ============================================================= -->
+        <section class="view-section" id="view-settings">
+          <form id="settings-form" class="settings-layout">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Parameter SOP &amp; Perhitungan Hari Kerja</h3>
+                  <p>Disimpan pada <code>DocumentProperties</code> spreadsheet aktif, tanpa mengubah sheet <strong>Database Kerja</strong></p>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="set-sop-max-days">Batas Maksimal SOP (Hari Kerja Efektif)</label>
+                  <input type="number" id="set-sop-max-days" class="control-input" min="1" max="60" value="3" required>
+                  <small>Standar bawaan: 3 hari kerja efektif.</small>
+                </div>
+                <div class="form-field">
+                  <label for="set-count-mode">Metode Hitung Hari Kerja</label>
+                  <select id="set-count-mode" class="control-input">
+                    <option value="exclusive_start">Selisih Hari Kerja / H+N (Masuk = Hari 0)</option>
+                    <option value="inclusive">Inklusif Hari Masuk (Seperti NETWORKDAYS)</option>
+                  </select>
+                  <small>Akhir pekan (Sabtu &amp; Minggu) dan hari libur resmi selalu dikecualikan.</small>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="set-pending-policy">Kebijakan Status Pending pada SOP</label>
+                  <select id="set-pending-policy" class="control-input">
+                    <option value="count">Tetap Menghitung Waktu SOP (Disarankan / Default)</option>
+                    <option value="exclude_from_breach">Kecualikan Sementara dari Status Terlambat (Wajib Dasar Aturan)</option>
+                  </select>
+                  <small>Pending tidak otomatis menghentikan waktu SOP tanpa dasar aturan tertulis.</small>
+                </div>
+                <div class="form-field">
+                  <label for="set-pending-basis">Dasar Aturan Tertulis (Jika Dikecualikan)</label>
+                  <input type="text" id="set-pending-basis" class="control-input" maxlength="300" placeholder="Contoh: Nomor SOP / Surat Edaran resmi">
+                  <small>Akan dicantumkan secara transparan pada Monitoring SOP &amp; file PDF.</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Kalender Hari Libur Resmi &amp; Cuti Bersama</h3>
+                  <p>Tambahkan tanggal libur resmi agar dikecualikan dari perhitungan durasi SOP</p>
+                </div>
+                <span class="badge badge-teal" id="set-holiday-count">0 Hari Libur</span>
+              </div>
+
+              <div class="holiday-add-row">
+                <input type="date" id="set-hol-date" class="control-input">
+                <input type="text" id="set-hol-label" class="control-input" placeholder="Keterangan hari libur (mis. Hari Kemerdekaan)">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-add-holiday">
+                  <i data-lucide="plus"></i>
+                  <span>Tambah</span>
+                </button>
+              </div>
+
+              <div class="form-field mt-12">
+                <label for="set-hol-bulk">Impor Massal (opsional, 1 baris per tanggal: <code>YYYY-MM-DD | Keterangan</code>)</label>
+                <textarea id="set-hol-bulk" class="control-input" rows="3" placeholder="2026-01-01 | Tahun Baru&#10;2026-08-17 | Hari Kemerdekaan RI"></textarea>
+                <div class="mt-8">
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-import-holidays">
+                    <i data-lucide="upload"></i>
+                    <span>Impor dari Teks</span>
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm text-danger" id="btn-clear-holidays">
+                    <i data-lucide="trash-2"></i>
+                    <span>Kosongkan Daftar</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-wrap mt-12" id="set-holidays-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Pemetaan Kata Kunci Kolom PROSES</h3>
+                  <p>Pisahkan setiap kata kunci dengan tanda koma (pencocokan tidak peka huruf besar/kecil)</p>
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="set-kw-done">Status: Done (Selesai)</label>
+                  <input type="text" id="set-kw-done" class="control-input">
+                </div>
+                <div class="form-field">
+                  <label for="set-kw-rejected">Status: Rejected (Ditolak/Batal)</label>
+                  <input type="text" id="set-kw-rejected" class="control-input">
+                </div>
+                <div class="form-field">
+                  <label for="set-kw-pending">Status: Pending (Tertunda/Menunggu)</label>
+                  <input type="text" id="set-kw-pending" class="control-input">
+                </div>
+                <div class="form-field">
+                  <label for="set-kw-progress">Status: On Progress (Berjalan)</label>
+                  <input type="text" id="set-kw-progress" class="control-input">
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Identitas Laporan PDF &amp; Blok Tanda Tangan (Opsional)</h3>
+                  <p>Digunakan untuk menampilkan kop instansi dan pengesahan pada file PDF yang diekspor</p>
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="set-org-name">Nama Instansi</label>
+                  <input type="text" id="set-org-name" class="control-input" placeholder="Pemerintah Daerah">
+                </div>
+                <div class="form-field">
+                  <label for="set-unit-name">Unit Kerja / Subbagian</label>
+                  <input type="text" id="set-unit-name" class="control-input" placeholder="Unit Pengelola Surat Keputusan">
+                </div>
+                <div class="form-field">
+                  <label for="set-city">Kota Penetapan</label>
+                  <input type="text" id="set-city" class="control-input" placeholder="Mis. Kota Palu">
+                </div>
+                <div class="form-field">
+                  <label for="set-signer-title">Jabatan Penandatangan</label>
+                  <input type="text" id="set-signer-title" class="control-input" placeholder="Mis. Kepala Subbagian">
+                </div>
+                <div class="form-field">
+                  <label for="set-signer-name">Nama Penandatangan</label>
+                  <input type="text" id="set-signer-name" class="control-input" placeholder="Nama lengkap &amp; gelar">
+                </div>
+                <div class="form-field">
+                  <label for="set-signer-nip">NIP Penandatangan</label>
+                  <input type="text" id="set-signer-nip" class="control-input" placeholder="Opsional">
+                </div>
+              </div>
+
+              <div class="settings-actions">
+                <button type="submit" class="btn btn-primary" id="btn-save-settings">
+                  <i data-lucide="save"></i>
+                  <span>Simpan Pengaturan &amp; Hitung Ulang</span>
+                </button>
+                <button type="button" class="btn btn-outline" id="btn-reset-settings">
+                  <i data-lucide="rotate-ccw"></i>
+                  <span>Kembalikan Default</span>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="card mt-16">
+            <div class="card-header wrap">
+              <div>
+                <h3>Kesehatan Koneksi &amp; Validasi Header Database</h3>
+                <p>Pemeriksaan non-destruktif terhadap 10 header asli sheet <strong>Database Kerja</strong></p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-run-diagnostics">
+                <i data-lucide="stethoscope"></i>
+                <span>Jalankan Validasi Database</span>
+              </button>
+            </div>
+            <div id="settings-db-health"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL BARIS SK -->
+  <div class="modal-backdrop hidden" id="modal-detail" role="dialog" aria-modal="true" aria-labelledby="modal-detail-title">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-detail-title">Detail Pekerjaan SK</h3>
+          <p id="modal-detail-sub">Baris Database Kerja</p>
+        </div>
+        <button type="button" class="btn-icon" data-close-modal="modal-detail" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-detail-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="modal-detail">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EKSPOR PDF CEPAT -->
+  <div class="modal-backdrop hidden" id="modal-pdf" role="dialog" aria-modal="true" aria-labelledby="modal-pdf-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-pdf-title">Ekspor Laporan PDF</h3>
+          <p>File PDF dihasilkan di server sesuai filter aktif saat ini</p>
+        </div>
+        <button type="button" class="btn-icon" data-close-modal="modal-pdf" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="modal-pdf-scope">Jenis Laporan PDF</label>
+          <select id="modal-pdf-scope" class="control-input">
+            <option value="full_analytics">Laporan Analisis Kinerja &amp; SOP Lengkap</option>
+            <option value="workload_staff">Laporan Beban Kerja &amp; Evaluasi Staf</option>
+            <option value="individual_staff">Profil Evaluasi Individu Staf</option>
+            <option value="audit_anomaly">Laporan Audit Duplikasi &amp; Anomali Data</option>
+          </select>
+        </div>
+        <div class="form-field hidden" id="modal-pdf-staff-wrap">
+          <label for="modal-pdf-staff">Pilih Staf</label>
+          <select id="modal-pdf-staff" class="control-input"></select>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="modal-pdf-paper">Ukuran Kertas</label>
+            <select id="modal-pdf-paper" class="control-input">
+              <option value="A4">A4</option>
+              <option value="F4">F4 / Folio</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="modal-pdf-orientation">Orientasi</label>
+            <select id="modal-pdf-orientation" class="control-input">
+              <option value="landscape">Landscape</option>
+              <option value="portrait">Portrait</option>
+            </select>
+          </div>
+        </div>
+        <div class="check-stack">
+          <label class="check-item"><input type="checkbox" id="modal-pdf-late" checked> Lampirkan daftar pekerjaan terlambat</label>
+          <label class="check-item"><input type="checkbox" id="modal-pdf-audit" checked> Lampirkan ringkasan audit data</label>
+          <label class="check-item"><input type="checkbox" id="modal-pdf-sig"> Tampilkan blok tanda tangan pengesahan</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="modal-pdf">Batal</button>
+        <button type="button" class="btn btn-primary" id="btn-modal-pdf-confirm">
+          <i data-lucide="file-down"></i>
+          <span>Unduh PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KONFIRMASI -->
+  <div class="modal-backdrop hidden" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-confirm-title">Konfirmasi Tindakan</h3>
+        <button type="button" class="btn-icon" data-close-modal="modal-confirm" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-confirm-message">Apakah Anda yakin?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="modal-confirm">Batal</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-yes">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Global Loading Overlay -->
+  <div class="loader-overlay hidden" id="global-loader">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <div id="loader-text">Memuat data dari Database Kerja…</div>
+    </div>
+  </div>
+
+  <script src="./js/main.js" defer></script>
+</body>
+</html>
