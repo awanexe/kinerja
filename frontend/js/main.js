@@ -6,21 +6,21 @@
   // =========================================================================
 
   const COLORS = {
-    navy: '#142B4A',
-    navySoft: 'rgba(20, 43, 74, 0.14)',
-    teal: '#0D9488',
-    tealSoft: 'rgba(13, 148, 136, 0.16)',
-    slate: '#64748B',
-    slateLight: '#CBD5E1',
-    done: '#059669',
-    onProgress: '#2563EB',
-    pending: '#D97706',
-    rejected: '#DC2626',
-    unmapped: '#64748B',
-    late: '#991B1B',
+    navy: '#1c1e24',
+    navySoft: 'rgba(28, 30, 36, 0.14)',
+    teal: '#2e7d32',
+    tealSoft: 'rgba(46, 125, 50, 0.16)',
+    slate: '#525761',
+    slateLight: '#8a8f9a',
+    done: '#2e7d32',
+    onProgress: '#3f51b5',
+    pending: '#b45309',
+    rejected: '#c62828',
+    unmapped: '#8a8f9a',
+    late: '#8e0000',
     series: [
-      '#142B4A', '#0D9488', '#2563EB', '#D97706', '#059669',
-      '#7C3AED', '#DC2626', '#0284C7', '#EA580C', '#475569'
+      '#1c1e24', '#2e7d32', '#525761', '#b45309', '#3f51b5',
+      '#6d4c41', '#c62828', '#2e7d32', '#8a8f9a', '#37474f'
     ]
   };
 
