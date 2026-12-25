@@ -521,7 +521,7 @@ svg.lucide {
   top: 0;
   z-index: 100;
   min-height: var(--topbar-h);
-  padding: 10px 24px;
+  padding: 10px clamp(1rem, 2.2vw, 2.5rem);
   background: var(--bg-card);
   border-bottom: 2px solid #0D0D15;
   display: flex;
@@ -602,13 +602,13 @@ svg.lucide {
 .filter-bar {
   background: var(--bg-subtle);
   border-bottom: 2px solid #0D0D15;
-  padding: 12px 24px 10px;
+  padding: 12px clamp(1rem, 2.2vw, 2.5rem) 10px;
 }
 
 .filter-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 10px;
   align-items: end;
 }
 
@@ -839,10 +839,10 @@ textarea.control-input {
  * ========================================================================= */
 
 .content-area {
-  padding: 1.5rem;
+  padding: clamp(1rem, 1.8vw, 2rem) clamp(1rem, 2.2vw, 2.5rem) 2.5rem;
   width: 100%;
-  max-width: 1280px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
 }
 
 .view-section {
@@ -949,16 +949,16 @@ textarea.control-input {
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fit, minmax(clamp(200px, 18vw, 270px), 1fr));
+  gap: clamp(0.75rem, 1.1vw, 1.25rem);
 }
 
 .kpi-grid.kpi-5 {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(clamp(185px, 16vw, 250px), 1fr));
 }
 
 .kpi-grid.kpi-6 {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(clamp(175px, 14vw, 230px), 1fr));
 }
 
 .kpi-card {
@@ -1041,31 +1041,31 @@ textarea.control-input {
 .grid-1 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-sm);
+  gap: clamp(0.875rem, 1.2vw, 1.5rem);
 }
 
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-sm);
+  gap: clamp(0.875rem, 1.2vw, 1.5rem);
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr) minmax(0, 1.15fr);
-  gap: var(--space-sm);
+  gap: clamp(0.875rem, 1.2vw, 1.5rem);
 }
 
 .grid-2-1 {
   display: grid;
   grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
-  gap: var(--space-sm);
+  gap: clamp(0.875rem, 1.2vw, 1.5rem);
 }
 
 .grid-1-2 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
-  gap: var(--space-sm);
+  gap: clamp(0.875rem, 1.2vw, 1.5rem);
 }
 
 /* Kartu Umum (Ukiyo-e Woodblock Panel) */
@@ -1115,11 +1115,11 @@ textarea.control-input {
   min-width: 0;
 }
 
-.chart-h-240 { height: 240px; }
-.chart-h-260 { height: 260px; }
-.chart-h-280 { height: 280px; }
-.chart-h-300 { height: 300px; }
-.chart-h-340 { height: 340px; }
+.chart-h-240 { height: clamp(210px, 24dvh, 320px); }
+.chart-h-260 { height: clamp(220px, 26dvh, 340px); }
+.chart-h-280 { height: clamp(240px, 28dvh, 380px); }
+.chart-h-300 { height: clamp(250px, 31dvh, 420px); }
+.chart-h-340 { height: clamp(280px, 35dvh, 460px); }
 
 .status-legend-grid {
   display: grid;
@@ -1817,7 +1817,7 @@ textarea.control-input {
 
 .pdf-scope-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -2228,25 +2228,7 @@ textarea.control-input {
  * 16. RESPONSIVITAS (LAPTOP, TABLET & MOBILE)
  * ========================================================================= */
 
-@media (max-width: 1280px) {
-  .kpi-grid.kpi-6 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .kpi-grid.kpi-5 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .pdf-scope-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 1024px) {
-  .filter-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .grid-2-1,
   .grid-1-2,
   .grid-2,
